@@ -1,0 +1,77 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+model Admin {
+  id           String   @id @default(uuid())
+
+  username     String   @unique
+  passwordHash String
+
+  isActive     Boolean  @default(true)
+
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@map("admins")
+}
+
+model CrmType {
+  id          String @id @default(uuid())
+
+  name        String @unique   // SCHOOL, COMPANY, RESTAURANT
+  description String?
+
+  isActive    Boolean @default(true)
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  endpoints   CrmEndpoint[]
+
+  @@map("crm_types")
+}
+
+model CrmEndpoint {
+  id          String @id @default(uuid())
+
+  crmTypeId   String
+  crmType     CrmType @relation(fields: [crmTypeId], references: [id])
+
+  crmName     String
+  endpointUrl String
+
+  isActive    Boolean @default(true)
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  devices     BiometricDevice[]
+
+  @@map("crm_endpoints")
+}
+
+model BiometricDevice {
+  id            String @id @default(uuid())
+
+  crmEndpointId String
+  crmEndpoint   CrmEndpoint @relation(fields: [crmEndpointId], references: [id])
+
+  serialNo      String @unique
+  deviceId      String?
+  deviceName    String?
+  location      String?
+
+  isActive      Boolean @default(true)
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([serialNo])
+
+  @@map("biometric_devices")
+}
