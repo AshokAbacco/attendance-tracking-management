@@ -1,6 +1,18 @@
 import { useState } from 'react';
 import { createEndpoint } from '../api';
 
+const LinkIcon = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+    <path d="M9 17H7a5 5 0 1 1 0-10h2M15 7h2a5 5 0 1 1 0 10h-2M8 12h8" />
+  </svg>
+);
+
+const PlusIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <path d="M12 5v14M5 12h14" />
+  </svg>
+);
+
 export default function EndpointSection({ crmTypes, endpoints, refreshEndpoints }) {
   const [crmTypeId, setCrmTypeId] = useState('');
   const [crmName, setCrmName] = useState('');
@@ -46,65 +58,85 @@ export default function EndpointSection({ crmTypes, endpoints, refreshEndpoints 
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
-        <h2 className="text-lg font-semibold text-slate-800 mb-4">Add CRM Endpoint</h2>
-        <p className="text-sm text-slate-500 mb-4">
+      <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 h-fit">
+        <div className="flex items-center gap-2.5 mb-1">
+          <div className="w-9 h-9 rounded-lg bg-[#12B7A3]/10 text-[#0E8E7E] flex items-center justify-center">
+            <LinkIcon />
+          </div>
+          <h2 className="font-['Space_Grotesk',_sans-serif] text-lg text-slate-800">Add CRM Endpoint</h2>
+        </div>
+        <p className="text-sm text-slate-500 mb-5 mt-2">
           One customer (e.g. "Fezeelah School") gets one endpoint here. Every device belonging to that customer links to this same endpoint.
         </p>
 
-        {error && <div className="bg-red-50 text-red-600 text-sm rounded-md px-3 py-2 mb-4">{error}</div>}
-        {success && <div className="bg-green-50 text-green-700 text-sm rounded-md px-3 py-2 mb-4">{success}</div>}
+        {error && (
+          <div className="bg-red-50 text-red-700 text-sm rounded-lg px-3 py-2.5 mb-4 border border-red-100">{error}</div>
+        )}
+        {success && (
+          <div className="bg-[#12B7A3]/10 text-[#0E8E7E] text-sm rounded-lg px-3 py-2.5 mb-4 border border-[#12B7A3]/20">{success}</div>
+        )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">CRM Type *</label>
+            <label className="block text-xs font-medium text-slate-500 uppercase tracking-wide mb-1.5">CRM Type *</label>
             <select value={crmTypeId} onChange={(e) => setCrmTypeId(e.target.value)}
-              className="w-full border border-slate-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white">
+              className="w-full border border-slate-200 bg-white rounded-lg px-3.5 py-2.5 text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#12B7A3]/40 focus:border-[#12B7A3] transition-colors">
               <option value="">Select CRM Type...</option>
               {crmTypes.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
             </select>
-            {crmTypes.length === 0 && <p className="text-xs text-amber-600 mt-1">Create a CRM Type first (in the CRM Types tab).</p>}
+            {crmTypes.length === 0 && <p className="text-xs text-amber-600 mt-1.5">Create a CRM Type first (in the CRM Types tab).</p>}
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Customer / CRM Name *</label>
+            <label className="block text-xs font-medium text-slate-500 uppercase tracking-wide mb-1.5">Customer / CRM Name *</label>
             <input type="text" value={crmName} onChange={(e) => setCrmName(e.target.value)}
-              className="w-full border border-slate-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full border border-slate-200 bg-white rounded-lg px-3.5 py-2.5 text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#12B7A3]/40 focus:border-[#12B7A3] transition-colors"
               placeholder="Fezeelah School CRM" />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Endpoint URL *</label>
+            <label className="block text-xs font-medium text-slate-500 uppercase tracking-wide mb-1.5">Endpoint URL *</label>
             <input type="text" value={endpointUrl} onChange={(e) => setEndpointUrl(e.target.value)}
-              className="w-full border border-slate-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full border border-slate-200 bg-white rounded-lg px-3.5 py-2.5 font-mono text-sm text-slate-800 placeholder:text-slate-400 placeholder:font-['Inter',_sans-serif] focus:outline-none focus:ring-2 focus:ring-[#12B7A3]/40 focus:border-[#12B7A3] transition-colors"
               placeholder="https://abacco-hr-crm.onrender.com/api/hr-biometric/punch" />
           </div>
 
           <button type="submit" disabled={submitting}
-            className="bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-medium rounded-md px-4 py-2 transition-colors">
+            className="flex items-center justify-center gap-2 bg-[#0E1526] hover:bg-[#182238] disabled:opacity-50 text-white font-medium rounded-lg px-4 py-2.5 transition-colors">
+            {!submitting && <PlusIcon />}
             {submitting ? 'Saving...' : 'Save Endpoint'}
           </button>
         </form>
       </div>
 
-      <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
-        <h2 className="text-lg font-semibold text-slate-800 mb-4">Existing Endpoints ({endpoints.length})</h2>
+      <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="font-['Space_Grotesk',_sans-serif] text-lg text-slate-800">Existing Endpoints</h2>
+          <span className="text-xs font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-500">{endpoints.length}</span>
+        </div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm text-left">
-            <thead className="text-slate-500 border-b border-slate-200">
-              <tr><th className="py-2 pr-4">CRM Name</th><th className="py-2 pr-4">Type</th><th className="py-2 pr-4">URL</th><th className="py-2 pr-4">Devices</th></tr>
+            <thead className="text-slate-400 text-xs uppercase tracking-wide border-b border-slate-200">
+              <tr>
+                <th className="py-2 pr-4 font-medium">CRM Name</th>
+                <th className="py-2 pr-4 font-medium">Type</th>
+                <th className="py-2 pr-4 font-medium">URL</th>
+                <th className="py-2 pr-4 font-medium">Devices</th>
+              </tr>
             </thead>
             <tbody>
               {endpoints.map((e) => (
-                <tr key={e.id} className="border-b border-slate-100">
-                  <td className="py-2 pr-4 font-medium text-slate-800">{e.crmName}</td>
-                  <td className="py-2 pr-4 text-slate-500">{e.crmType?.name || '—'}</td>
-                  <td className="py-2 pr-4 text-slate-500 max-w-xs truncate" title={e.endpointUrl}>{e.endpointUrl}</td>
-                  <td className="py-2 pr-4 text-slate-500">{e.devices?.length ?? 0}</td>
+                <tr key={e.id} className="border-b border-slate-100 hover:bg-slate-50/60 transition-colors">
+                  <td className="py-2.5 pr-4 font-medium text-slate-800">{e.crmName}</td>
+                  <td className="py-2.5 pr-4">
+                    <span className="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">{e.crmType?.name || '—'}</span>
+                  </td>
+                  <td className="py-2.5 pr-4 font-mono text-xs text-slate-500 max-w-xs truncate" title={e.endpointUrl}>{e.endpointUrl}</td>
+                  <td className="py-2.5 pr-4 text-slate-500 font-mono">{e.devices?.length ?? 0}</td>
                 </tr>
               ))}
               {endpoints.length === 0 && (
-                <tr><td colSpan={4} className="py-4 text-center text-slate-400">No endpoints yet.</td></tr>
+                <tr><td colSpan={4} className="py-8 text-center text-slate-400 text-sm">No endpoints yet — add one on the left.</td></tr>
               )}
             </tbody>
           </table>
